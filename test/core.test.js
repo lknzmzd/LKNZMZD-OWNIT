@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {validDate,normalize,parseBackup,backup,warrantyStatus,summarize,filterAssets,parsePrice} from '../src/core.js';
+const a={id:'a',name:'Laptop',category:'Electronics',room:'Office',serial:'S1',purchaseDate:'2026-01-01',warranty:'2027-01-01',cents:10000,notes:''};
+test('real calendar dates',()=>{assert.equal(validDate('2024-02-29'),true);assert.equal(validDate('2026-02-29'),false);assert.equal(validDate('2026-2-01'),false)});
+test('normalization rejects bad names and prices',()=>{assert.throws(()=>normalize({...a,name:' '}));assert.throws(()=>normalize({...a,cents:-1}));assert.throws(()=>normalize({...a,category:'bad'}));assert.throws(()=>normalize({...a,warranty:'2025-01-01'}));});
+test('backup round trip and duplicate rejection',()=>{assert.deepEqual(parseBackup(backup([a])),[a]);assert.throws(()=>parseBackup(backup([a,a])));assert.throws(()=>parseBackup('{"version":2,"assets":[]}'));assert.throws(()=>parseBackup(backup([{...a,cents:'10'}])));});
+test('warranty boundaries',()=>{assert.equal(warrantyStatus('','2026-12-01'),'Unknown');assert.equal(warrantyStatus('2026-11-30','2026-12-01'),'Expired');assert.equal(warrantyStatus('2026-12-01','2026-12-01'),'Due soon');assert.equal(warrantyStatus('2026-12-31','2026-12-01'),'Due soon');assert.equal(warrantyStatus('2027-01-01','2026-12-01'),'Active');});
+test('summary distinguishes missing price',()=>{assert.deepEqual(summarize([a,{...a,id:'b',cents:null,warranty:''}],'2026-12-17'),{count:2,cents:10000,priced:1,due:1});});
+test('search and integer cents',()=>{assert.equal(filterAssets([a],'office').length,1);assert.equal(filterAssets([a],'missing').length,0);assert.equal(parsePrice('12.3'),1230);assert.equal(parsePrice(''),null);assert.throws(()=>parsePrice('12.345'));assert.throws(()=>parsePrice('-1'));});
