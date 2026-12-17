@@ -1,0 +1,25 @@
+name: OWNIT CI
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm test
+      - run: node --check src/app.js
+      - run: docker build -t ownit-ci .
+      - name: Smoke test container
+        run: |
+          docker run -d --name ownit-ci -p 127.0.0.1:18080:8080 ownit-ci
+          trap 'docker rm -f ownit-ci' EXIT
+          curl --retry 10 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:18080/healthz
+          curl -fsS http://127.0.0.1:18080/ | grep -q OWNIT
+          curl -fsS http://127.0.0.1:18080/src/app.js > /dev/null
+          curl -fsSI http://127.0.0.1:18080/ | grep -qi content-security-policy

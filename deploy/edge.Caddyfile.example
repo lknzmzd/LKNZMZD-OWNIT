@@ -1,0 +1,3 @@
+ownit.lknzmzd.com {
+    reverse_proxy ownit-web:8080
+}

@@ -1,0 +1,9 @@
+**
+!Dockerfile
+!index.html
+!style.css
+!src/
+!src/app.js
+!src/core.js
+!deploy/
+!deploy/Caddyfile
