@@ -1,25 +1,18 @@
-# OWNIT preview deployment
+# Public Cloudflare Pages deployment
 
-This is a static local-first preview. All inventory is stored unencrypted in the browser, not the VPS. HTTPS does not encrypt browser localStorage at rest. Do not enter sensitive receipts, serial numbers or personal records on shared devices. No cloud synchronization, accounts or authentication exist. A new hostname is a new browser storage origin.
+Cloudflare Pages is the primary hosting target. No VPS, Docker, SSH or server port is required. The former Docker configuration remains in the repository as an optional, unverified alternative; its prior HTTP smoke test failed and it is not the deployment path.
 
-## DNS
-Create an A record for ownit.lknzmzd.com pointing to the existing VPS, DNS-only. Do not alter unrelated records.
+## One-time setup
+1. Open Cloudflare dashboard > Workers & Pages > Create application > Pages > Import an existing Git repository.
+2. Select lknzmzd/LKNZMZD-OWNIT. Grant Cloudflare access to this repository if necessary.
+3. Project name: lknzmzd-ownit (or available name).
+4. Production branch: main. Framework preset: None. Root directory: repository root. Build command: npm run build. Build output directory: dist. Set NODE_VERSION=22 if needed.
+5. Save and deploy. Open the assigned pages.dev URL and test.
+6. In the Pages project > Custom domains > Set up a custom domain, enter ownit.lknzmzd.com. If a previous A record for ownit points to the VPS, replace only that record via the Pages domain setup; do not modify any other hostnames. Verify the resulting DNS and HTTPS.
+7. Subsequent main pushes trigger automatic builds. The build runs tests and checks JS syntax before copying a strict allowlist into dist. Do not publish the repository root.
 
-## Server
-Identify the running public Caddy container, its exact host-side configuration mount and Docker networks using read-only Docker inspect. Select an existing trusted edge network (do not expose a new host port). Do not use a network shared with unrelated untrusted workloads. If no suitable network exists, stop and design isolation first.
+## Validation
+Check /healthz.txt, homepage, security headers, browser console, and asset CRUD/search/backup/restore with synthetic data. Review Cloudflare deployment status and commit SHA. Use Pages deployment history to roll back a bad deployment. Unit tests do not replace browser testing.
 
-Clone the public repository into a dedicated location such as /opt/lknzmzd-ownit. Run npm test with Node.js 20+ before deployment. Review changes and pin the commit you intend to deploy.
-
-Run from repository root:
-    CADDY_NETWORK=<verified-network-name> docker compose config
-    CADDY_NETWORK=<verified-network-name> docker compose up -d --build
-    CADDY_NETWORK=<verified-network-name> docker compose ps
-
-The container exposes port 8080 only on the chosen Docker network; there is no published host port. Test the service from the edge proxy container with wget if available.
-
-Back up the active Caddy configuration, confirm ownit.lknzmzd.com is not already configured, and add ONLY the site block in deploy/edge.Caddyfile.example to the effective config (respect existing imports). Validate using the actual running container and its config path before a graceful Caddy reload. Do not restart or replace the existing proxy stack. If validation or smoke checks fail, restore the previous file and reload the validated prior configuration.
-
-Verify https://ownit.lknzmzd.com/ and /healthz, certificate and expected headers. Verify existing sites still respond as before. Test asset creation, reload, search, backup and restore with synthetic records in a browser. Do not treat successful HTTP responses as proof of browser functionality.
-
-## Updates and rollback
-Record the deployed commit SHA. Export user backups before updating. Fetch and review new commits, run tests, build/recreate OWNIT only, verify health and browser behavior. Roll back to the recorded known-good commit and rebuild OWNIT if necessary. Never use docker compose down on the shared proxy project. The upstream Caddy image uses a moving major tag for this preview; pin a reviewed digest before production.
+## Privacy and limitations
+This is a public application shell, not public inventory data. Records stay in localStorage and are not encrypted at rest; do not use on shared devices. There is no authentication or cross-device sync. Export and protect backups. A new hostname is a new storage origin. Never commit personal inventory or receipts. Cloudflare hosting free-plan limits apply.

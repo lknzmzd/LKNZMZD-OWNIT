@@ -12,14 +12,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm test
-      - run: node --check src/app.js
-      - run: docker build -t ownit-ci .
-      - name: Smoke test container
+      - run: npm run build
+      - name: Verify static output
         run: |
-          docker run -d --name ownit-ci -p 127.0.0.1:18080:8080 ownit-ci
-          trap 'docker rm -f ownit-ci' EXIT
-          curl --retry 10 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:18080/healthz
-          curl -fsS http://127.0.0.1:18080/ | grep -q OWNIT
-          curl -fsS http://127.0.0.1:18080/src/app.js > /dev/null
-          curl -fsSI http://127.0.0.1:18080/ | grep -qi content-security-policy
+          test -f dist/index.html
+          test -f dist/style.css
+          test -f dist/src/app.js
+          test -f dist/src/core.js
+          test -f dist/_headers
+          test "$(cat dist/healthz.txt)" = ok
+          test "$(find dist -type f | wc -l)" -eq 6
+          grep -q 'Content-Security-Policy:' dist/_headers
+          grep -q OWNIT dist/index.html
