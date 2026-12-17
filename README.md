@@ -1,18 +1,13 @@
 # LKNZMZD OWNIT
-Manage everything you own.
+Your belongings. Organized.
 
-A local-first household inventory prototype, v0.1.0.
-
-## Public hosting
-Target: https://ownit.lknzmzd.com. Cloudflare Pages Git integration: main, no framework, build command `npm run build`, output `dist`. See [deployment guide](docs/DEPLOYMENT.md).
-
-## Local development
-Run `python -m http.server 8000 --bind 127.0.0.1` from the repository root and open http://127.0.0.1:8000. Modern browser required. No runtime dependencies. With Node.js 20+ run `npm test` or `npm run build`.
+v0.2.0 local-first ownership vault. Public application at https://ownit.lknzmzd.com (Cloudflare Workers static assets with Git integration).
 
 ## Features
-Asset creation, editing and deletion; category, room, serial number, purchase date and price (EUR), warranty deadline, maintenance notes, search, dashboard, JSON backup and validated replacement restore.
+Asset inventory, category/room filters, warranty calendar, product photographs, receipt/manual/warranty attachments, maintenance history, document-inclusive JSON backups. PDF/JPEG/PNG/WebP only; 2 MiB per attachment, 20 MiB total. File signatures are checked but this is not malware scanning.
 
-## Privacy
-Records remain in this browser profile's localStorage. They are not encrypted; anyone with access to the profile may read them. Clearing site data or changing origin can make records unavailable. Export backups regularly and protect the plaintext JSON files. No authentication, sync, receipt uploads, AI, or insurance claim submission yet. Never commit personal inventory or backups to this public repository.
+## Data migration and privacy
+v0.1 localStorage is read once into IndexedDB on the same origin; old localStorage is left intact as a recovery copy. v1 and v2 backups can be restored. Export before updating; v0.1 cannot read new IndexedDB edits or v2 backups. Records and backups are not encrypted; no user accounts or sync. Do not use shared browsers for sensitive records. Clearing browser data deletes local records. Storage failure leaves changes unsaved; reload if another tab changed the vault.
 
-See [roadmap](docs/ROADMAP.md). Early prototype, not production-ready.
+## Development
+Node 20+: npm run build (tests and static build). Serve dist locally with Python HTTP server. See docs/DEPLOYMENT.md. Prototype; browser integration tests still required.

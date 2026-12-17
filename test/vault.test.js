@@ -1,0 +1,17 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {parseVault,serializeVault,normalizeDocument,normalizeService,selectAssets,warrantyCalendar,documentBytes,decodeFile,MAX_FILE} from '../src/vault.js';
+const base={id:'a',name:'Laptop',category:'Electronics',room:'Office',serial:'S1',purchaseDate:'2026-01-01',warranty:'2027-01-01',cents:10000,notes:''};
+const doc={id:'d',name:'invoice.pdf',kind:'Receipt',type:'application/pdf',data:btoa('%PDF-1.7')};
+const service={id:'m',date:'2026-06-01',title:'Repair',notes:'Replaced fan',cents:500};
+const asset={...base,documents:[doc],service:[service]};
+test('v1 migration preserves fields',()=>assert.deepEqual(parseVault(JSON.stringify({version:1,assets:[base]})),[{...base,documents:[],service:[]}]));
+test('v2 round trip with documents and service',()=>assert.deepEqual(parseVault(serializeVault([asset])),[asset]));
+test('reject duplicate asset and document IDs',()=>{assert.throws(()=>parseVault(serializeVault([asset,asset])));assert.throws(()=>parseVault(serializeVault([{...asset,documents:[doc,doc]}])));});
+test('reject wrong signatures and active document types',()=>{assert.throws(()=>normalizeDocument({...doc,type:'image/png'}));assert.throws(()=>normalizeDocument({...doc,type:'text/html'}));assert.throws(()=>normalizeDocument({...doc,data:'!!!!'}));assert.throws(()=>normalizeDocument({...doc,name:'../x.pdf'}));});
+test('file size limit',()=>assert.throws(()=>decodeFile('A'.repeat(Math.ceil(MAX_FILE/3)*4+4),'application/pdf')));
+test('maintenance validation',()=>{assert.deepEqual(normalizeService(service),service);assert.throws(()=>normalizeService({...service,date:'2026-02-30'}));assert.throws(()=>normalizeService({...service,cents:-1}));});
+test('search attachment and service',()=>{assert.equal(selectAssets([asset],{query:'invoice'}).length,1);assert.equal(selectAssets([asset],{query:'fan'}).length,1);assert.equal(selectAssets([asset],{room:'Kitchen'}).length,0);});
+test('warranty filter and calendar ordering',()=>{const b={...asset,id:'b',warranty:'2026-11-01'};assert.deepEqual(selectAssets([asset,b],{warranty:'Expired'},'2026-12-01').map(a=>a.id),['b']);assert.deepEqual(warrantyCalendar([asset,b]).map(a=>a.id),['b','a']);});
+test('document size and limits',()=>{assert.equal(documentBytes([asset]),8);assert.throws(()=>parseVault(serializeVault([{...asset,documents:Array.from({length:21},(_,i)=>({...doc,id:String(i)}))}])));});
+test('invalid v2 structure is not silently discarded',()=>{assert.throws(()=>parseVault(serializeVault([base])));assert.throws(()=>parseVault(JSON.stringify({version:3,assets:[]})));});

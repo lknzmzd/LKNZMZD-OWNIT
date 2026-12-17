@@ -15,12 +15,8 @@ jobs:
       - run: npm run build
       - name: Verify static output
         run: |
-          test -f dist/index.html
-          test -f dist/style.css
-          test -f dist/src/app.js
-          test -f dist/src/core.js
-          test -f dist/_headers
+          for f in index.html style.css src/app.js src/core.js src/vault.js src/store.js _headers healthz.txt; do test -f "dist/$f" || exit 1; done
           test "$(cat dist/healthz.txt)" = ok
-          test "$(find dist -type f | wc -l)" -eq 6
+          test "$(find dist -type f | wc -l)" -eq 8
           grep -q 'Content-Security-Policy:' dist/_headers
-          grep -q OWNIT dist/index.html
+          grep -q 'v0.2.0' dist/index.html
