@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { readFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import { verifyDeployment } from '../scripts/check-deployment.mjs';
 
@@ -31,4 +32,13 @@ test('deployment check fails on HTTP denial, stale build, partial rollout or bro
     {'':'old homepage'}, {'src/app.js':'old'}, {'healthz.txt':'html'}]) {
     await assert.rejects(verifyDeployment(fixture(changes),expected,assets));
   }
+});
+
+test('the production Worker publishes the static build directory only', async () => {
+  const config = JSON.parse(await readFile(new URL('../wrangler.jsonc', import.meta.url), 'utf8'));
+  assert.equal(config.name,'lknzmzd-ownit');
+  assert.equal(config.assets.directory,'./dist');
+  assert.equal(config.main,undefined);
+  assert.equal(config.workers_dev,false);
+  assert.equal(config.preview_urls,false);
 });

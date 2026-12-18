@@ -11,8 +11,10 @@ Cloudflare Workers hosts static assets for the existing Git-connected project `l
 | Root | Repository root |
 | Production branch | `main` |
 | Build command | `npm run build` |
-| Deploy command | `npx wrangler deploy --assets=./dist` |
+| Deploy command | `npx wrangler deploy` |
 | Domain | `ownit.lknzmzd.com` |
+
+The repository’s `wrangler.jsonc` declares the existing worker name and `./dist` as the static assets directory. A deploy command with the explicit `--assets=./dist` flag points to the same output. Keep the custom domain managed in the Cloudflare dashboard.
 
 The build runs Node tests and syntax checks, then creates a fresh allowlisted `dist/`. Its build ID comes from the paths and contents of the static inputs. Keep backups, credentials, private receipts and runtime data out of Git. No Cloudflare credentials are needed in GitHub Actions.
 

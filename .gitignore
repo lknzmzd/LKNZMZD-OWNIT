@@ -11,3 +11,5 @@ ownit-*.zip
 ownit-*.csv
 ownit-listing*.txt
 __pycache__/
+.wrangler/
+.dev.vars*

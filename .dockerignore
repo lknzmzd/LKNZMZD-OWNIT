@@ -1,6 +1,7 @@
 **
 !Dockerfile
 !package.json
+!wrangler.jsonc
 !index.html
 !style.css
 !mark.svg

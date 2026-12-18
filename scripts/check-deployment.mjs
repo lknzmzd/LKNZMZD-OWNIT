@@ -14,13 +14,14 @@ export async function verifyDeployment(load, expected, assets) {
     return response;
   }
 
-  const release = await (await get('version.json')).json();
-  if (release.version !== expected.version || release.build !== expected.build)
-    throw Error('Waiting for build ' + expected.build);
   const home = await get('');
   const html = await home.text();
   if (!html.includes('OWNIT v' + expected.version) || !html.includes('src="/src/app.js"'))
-    throw Error('Homepage differs from the release');
+    throw Error('Homepage differs from the release. Observed ' +
+      (html.match(/OWNIT v[0-9.]+/i)?.[0] ?? 'no version marker'));
+  const release = await (await get('version.json')).json();
+  if (release.version !== expected.version || release.build !== expected.build)
+    throw Error('Waiting for build ' + expected.build);
   if (!(home.headers.get('content-security-policy') || '').includes("object-src 'none'"))
     throw Error('Homepage is missing the expected content security policy');
   if ((await (await get('healthz.txt')).text()).trim() !== 'ok') throw Error('Unexpected health response');
