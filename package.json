@@ -1,10 +1,10 @@
 {
   "name": "lknzmzd-ownit",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "scripts": {
     "test": "node --test",
-    "build": "npm test && node --check src/app.js && node --check src/store.js && node scripts/build.mjs"
+    "build": "npm test && node scripts/build.mjs"
   }
 }

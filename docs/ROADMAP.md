@@ -1,12 +1,16 @@
 # Product roadmap
 
-Audience: households and individual consumers.
-Core outcome: find proof of purchase, ownership and warranty information quickly.
+OWNIT helps households find an item, its purchase evidence and its warranty.
 
-- v0.1: local asset registry, dashboard, search, warranty deadlines, backup and restore.
-- v0.2: structured maintenance records, receipt and manual attachments, storage limits and backup integrity.
-- v0.3: exportable insurance evidence packages, moving inventory, resale preparation.
-- v0.4: authenticated sync, per-user access isolation, deletion/export, security and recovery testing before server deployment.
-- v0.5: opt-in receipt extraction with review before saving, multilingual UI and multi-currency support.
+## Delivered
 
-Validate with five households before adding payments or AI. Measure time to register an item and retrieve warranty evidence. Hypothesis: free basic inventory and optional EUR 3.99/month premium, not validated. No claim that exports prove legal ownership or guarantee insurance coverage.
+- **v0.1** introduced inventory, dashboard, search, warranty deadlines, backup and restore.
+- **v0.2** added maintenance records, document attachments, IndexedDB and validation.
+- **v0.3** adds room summaries, maintenance analysis, depreciation estimates, moving plans, resale drafts, insurance reports, CSV, evidence ZIPs and printable QR codes. It includes a temporary demo, two themes, browser tests and deployment checks.
+
+## Proposed
+
+- **v0.4** Investigate optional cross-device sync with authenticated accounts, per-user storage isolation, export, deletion and recovery testing. Keep local-only use available.
+- **v0.5** Explore reviewed, opt-in receipt extraction, more languages and currencies.
+
+Test with five households before deciding on paid features or AI. Measure time to register a purchase and retrieve its warranty evidence. A free inventory with an optional €3.99 monthly plan remains an untested pricing idea.

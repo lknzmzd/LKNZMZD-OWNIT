@@ -5,3 +5,9 @@ dist/
 *.backup.json
 ownit-backup*.json
 .DS_Store
+
+ownit-vault*.json
+ownit-*.zip
+ownit-*.csv
+ownit-listing*.txt
+__pycache__/

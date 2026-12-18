@@ -48,6 +48,7 @@ export function filterAssets(assets,query) {
 }
 export function parsePrice(raw) {
   if (raw==='') return null;
+  raw=raw.replace(',', '.');
   if (!/^\d{1,10}(\.\d{1,2})?$/.test(raw)) throw Error('Use a nonnegative EUR amount with up to two decimals');
   const [whole,frac='']=raw.split('.');
   const cents=Number(whole)*100+Number(frac.padEnd(2,'0'));

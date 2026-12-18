@@ -1,5 +1,12 @@
+FROM node:22-alpine AS build
+WORKDIR /app
+COPY package.json index.html style.css mark.svg room.svg _headers ./
+COPY src/ src/
+COPY scripts/ scripts/
+COPY test/ test/
+RUN npm run build
+
 FROM caddy:2-alpine
 COPY deploy/Caddyfile /etc/caddy/Caddyfile
-COPY index.html style.css /srv/ownit/
-COPY src/app.js src/core.js /srv/ownit/src/
+COPY --from=build /app/dist/ /srv/ownit/
 EXPOSE 8080

@@ -4,19 +4,45 @@ on:
   pull_request:
 permissions:
   contents: read
+concurrency:
+  group: ownit-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - run: npm run build
       - name: Verify static output
         run: |
-          for f in index.html style.css src/app.js src/core.js src/vault.js src/store.js _headers healthz.txt; do test -f "dist/$f" || exit 1; done
           test "$(cat dist/healthz.txt)" = ok
-          test "$(find dist -type f | wc -l)" -eq 8
+          test "$(find dist -type f | wc -l)" -eq 18
           grep -q 'Content-Security-Policy:' dist/_headers
-          grep -q 'v0.2.0' dist/index.html
+          node -e "const v=require('./dist/version.json'); require('assert')(v.version===require('./package.json').version && /^[0-9a-f]{16}$/.test(v.build))"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test OWNIT in Chrome on desktop and mobile layouts
+        run: |
+          python -m pip install --disable-pip-version-check playwright==1.56.0
+          python scripts/browser_test.py
+  verify-live:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/build.mjs
+      - name: Verify public Cloudflare deployment
+        run: node scripts/check-deployment.mjs
