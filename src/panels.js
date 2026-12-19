@@ -14,8 +14,8 @@ const amountInput = (name, value, placeholder = 'Optional') =>
   h`<input name="${name}" inputmode="decimal" maxlength="14" placeholder="${placeholder}" value="${price(value)}">`;
 const date = (name, value) => h`<input name="${name}" type="date" min="0001-01-01" max="9999-12-31" value="${value}">`;
 
-export function editor(a, roomNames) {
-  return modal(a ? 'Edit asset' : 'Add asset', h`
+export function editor(a, roomNames, duplicate = false) {
+  return modal(duplicate ? 'Duplicate asset' : a ? 'Edit asset' : 'Add asset', h`
     <form id="assetForm" class="form">
       <label>Asset name<input name="name" required autofocus maxlength="160" placeholder="e.g. Camera" value="${a?.name}"></label>
       <div class="pair"><label>Category<select name="category">${options(categories,a?.category)}</select></label>
@@ -29,7 +29,8 @@ export function editor(a, roomNames) {
       <label>Private notes<textarea rows="3" name="notes" maxlength="4000">${a?.notes}</textarea></label>
       ${a?.valuation ? h`<label class="tick"><input type="checkbox" name="resetValue">Clear saved depreciation settings</label>` : ''}
       ${!a ? h`<small>You can add photos, receipts and service records after saving.</small>` : ''}
-      ${save('Save asset',a?.id)}
+      ${duplicate ? h`<small>Review the copied name, category and room. Add this item's own purchase details, serial number and files after saving.</small>` : ''}
+      ${save('Save asset',duplicate ? null : a?.id)}
     </form>`);
 }
 
@@ -47,6 +48,7 @@ function overview(a) {
       ${button('move',a.move ? a.move.stage : 'Add to move','truck','',a.id)}
       ${button('sale',a.resale ? 'Resale draft' : 'Prepare resale','tag','',a.id)}
       ${button('label','QR label','qr','',a.id)}
+      ${button('duplicate','Duplicate asset','copy','',a.id)}
     </div>
     <div class="between bottom">${button('remove','Delete asset','trash','danger link',a.id)}
       ${button('oneReport','Export record','down','link',a.id)}</div>`;

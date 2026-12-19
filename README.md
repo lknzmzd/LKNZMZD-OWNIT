@@ -2,7 +2,7 @@
 
 [Open OWNIT](https://ownit.lknzmzd.com/) · [Build and deployment checks](https://github.com/lknzmzd/LKNZMZD-OWNIT/actions)
 
-OWNIT v0.3.0 is a home inventory with purchase records, warranties, receipts and maintenance history. Open the public site in a modern browser. Choose **Explore demo** in an empty inventory to try eight fictional items. Demo edits disappear when you leave it or reload.
+OWNIT v0.3.1 is a home inventory with purchase records, warranties, receipts and maintenance history. Open the public site in a modern browser. Choose **Explore demo** in an empty inventory to try eight fictional items. Demo edits disappear when you leave it or reload.
 
 ## Using OWNIT
 
@@ -27,3 +27,7 @@ The limits are 5,000 assets, 200 service entries and 20 files per asset, 2 MiB p
 ## Development
 
 Use Node.js 22 and `npm run build` to run the test suite and build the static site in `dist/`. The app has no runtime package dependencies. The repository includes a Chrome integration suite for GitHub Actions. See [deployment and testing](docs/DEPLOYMENT.md) and the [roadmap](docs/ROADMAP.md).
+
+## v0.3.1
+
+Open an asset and select **Duplicate asset** to review a new record with the same name, category and room. Saving creates a new ID. Enter separate purchase details, serial numbers, documents and service history for the new item. Cancelling leaves the inventory unchanged.

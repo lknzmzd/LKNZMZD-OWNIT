@@ -217,6 +217,12 @@ async function click(action, value) {
     case 'open': if (discard()) openAsset(value); break;
     case 'tab': if (discard()) openAsset(currentId,value); break;
     case 'edit': currentId = value; panel(panels.editor(chosen(),s.roomNames)); break;
+    case 'duplicate': {
+      const a = chosen(value);
+      currentId = null;
+      panel(panels.editor({name:a.name, category:a.category, room:a.room},s.roomNames,true));
+      break;
+    }
     case 'remove':
       if (confirm('Delete ' + chosen(value).name + ' and all its records?'))
         await commit(s.assets.filter(a => a.id !== value),'Asset deleted.');
