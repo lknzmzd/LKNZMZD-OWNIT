@@ -22,7 +22,9 @@ jobs:
       - name: Verify static output
         run: |
           test "$(cat dist/healthz.txt)" = ok
-          test "$(find dist -type f | wc -l)" -eq 18
+          test "$(find dist -type f | wc -l)" -eq 20
+          grep -Fq "Sitemap: https://ownit.lknzmzd.com/sitemap.xml" dist/robots.txt
+          grep -Fq "<loc>https://ownit.lknzmzd.com/</loc>" dist/sitemap.xml
           grep -q 'Content-Security-Policy:' dist/_headers
           node -e "const v=require('./dist/version.json'); require('assert')(v.version===require('./package.json').version && /^[0-9a-f]{16}$/.test(v.build))"
       - uses: actions/setup-python@v5
