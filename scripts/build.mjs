@@ -6,7 +6,7 @@ const root = new URL('../', import.meta.url);
 const dist = new URL('dist/', root);
 const { version } = JSON.parse(await readFile(new URL('package.json', root), 'utf8'));
 const paths = [
-  'index.html', 'style.css', 'mark.svg', 'room.svg', '_headers',
+  'index.html', 'robots.txt', 'sitemap.xml', 'style.css', 'mark.svg', 'room.svg', '_headers',
   ...['app','core','labels','panels','plans','reports','sample','store','ui','vault','views'].map(name => 'src/' + name + '.js')
 ];
 const hash = createHash('sha256');
