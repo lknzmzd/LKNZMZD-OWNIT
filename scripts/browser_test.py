@@ -140,7 +140,7 @@ def run(browser, url):
 
     click("open", "old")
     click("sale")
-    select("[name=description]").fill("Antenna included")
+    select("textarea[name=description]").fill("Antenna included")
     select("[name=asking]").fill("45,50")
     draft = select("#draft").input_value()
     assert "Antenna included" in draft and "€45.50" in draft
